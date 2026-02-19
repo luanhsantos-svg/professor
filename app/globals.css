@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
+
+.card { @apply bg-white rounded-xl border border-slate-200 p-4 shadow-sm; }
+.btn { @apply px-4 py-2 rounded-lg font-medium transition; }
+.btn-primary { @apply btn bg-blue-600 text-white hover:bg-blue-700; }
+.btn-secondary { @apply btn bg-slate-100 text-slate-900 hover:bg-slate-200; }
+.input { @apply w-full border border-slate-300 rounded-lg px-3 py-2; }
