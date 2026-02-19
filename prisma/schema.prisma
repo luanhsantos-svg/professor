@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PROFESSOR
+  ADMIN
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RecordType {
+  ATTENDANCE
+  TASK
+}
+
+model User {
+  id               String      @id @default(cuid())
+  name             String
+  email            String      @unique
+  passwordHash     String
+  role             Role        @default(PROFESSOR)
+  ownedClassRooms  ClassRoom[] @relation("OwnerClassRooms")
+  records          Record[]
+  assignedClassRooms TeacherClassRoom[]
+  createdAt        DateTime    @default(now())
+}
+
+model ClassRoom {
+  id             String             @id @default(cuid())
+  name           String
+  grade          String
+  section        String
+  shift          String
+  schoolYear     Int
+  ownerTeacherId String
+  ownerTeacher   User               @relation("OwnerClassRooms", fields: [ownerTeacherId], references: [id])
+  students       Student[]
+  records        Record[]
+  teachers       TeacherClassRoom[]
+  createdAt      DateTime           @default(now())
+}
+
+model TeacherClassRoom {
+  classRoomId String
+  teacherId   String
+  classRoom   ClassRoom @relation(fields: [classRoomId], references: [id], onDelete: Cascade)
+  teacher     User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@id([classRoomId, teacherId])
+}
+
+model Student {
+  id               String        @id @default(cuid())
+  classRoomId      String
+  classRoom        ClassRoom     @relation(fields: [classRoomId], references: [id], onDelete: Cascade)
+  fullName         String
+  registrationCode String?
+  status           StudentStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now())
+  inactivatedAt    DateTime?
+  recordItems      RecordItem[]
+}
+
+model Record {
+  id          String      @id @default(cuid())
+  classRoomId String
+  teacherId   String
+  type        RecordType
+  date        DateTime
+  note        String?
+  createdAt   DateTime    @default(now())
+  classRoom   ClassRoom   @relation(fields: [classRoomId], references: [id], onDelete: Cascade)
+  teacher     User        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  items       RecordItem[]
+
+  @@unique([classRoomId, type, date])
+}
+
+model RecordItem {
+  id       String @id @default(cuid())
+  recordId String
+  studentId String
+  status   String
+  record   Record @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  student  Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([recordId, studentId])
+}
